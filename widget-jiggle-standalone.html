@@ -1,0 +1,48 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Widget editing · Motion demo</title><style>
+*{box-sizing:border-box}
+body{margin:0;background:#f6f7f9;color:#171a20;font:16px system-ui,sans-serif;min-height:100vh;display:grid;place-items:center;padding:24px}
+main{width:min(100%,900px)}
+.eyebrow{font-size:12px;letter-spacing:.12em;color:#64748b;font-weight:700}
+h1{font-size:34px;letter-spacing:-1.4px;margin:10px 0}
+p{color:#667085;line-height:1.6}
+.panel{background:white;border:1px solid #e2e5e9;border-radius:24px;padding:28px;margin-top:30px;box-shadow:0 12px 40px #15243a08}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px}
+h2{font-size:21px;margin:0}
+button{font:inherit;cursor:pointer;border:0;border-radius:24px;padding:10px 20px;background:#171a20;color:white}
+button:focus-visible{outline:3px solid #7196cf;outline-offset:4px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;margin:36px 4px}
+.widget{position:relative;background:#f7f7f8;border:1px solid #dedfe2;border-radius:20px;padding:24px;min-height:155px;transform-origin:center}
+.name{font-weight:500}
+.number{font-size:38px;letter-spacing:-1px;font-weight:650;margin:14px 0 6px}
+.small{color:#737780;font-size:14px}
+.green{color:#24966f}
+.bars{height:54px;display:flex;align-items:end;gap:7px;margin:16px 0 8px}
+.bars span{flex:1;background:#7599cf;border-radius:5px}
+.remove{display:none;position:absolute;top:-10px;left:-10px;width:26px;height:26px;border-radius:50%;background:#85888d;color:white;border:2px solid white;align-items:center;justify-content:center;font-size:22px;line-height:1}
+.editing .remove{display:flex}
+.editing .widget{animation:jiggle .29s ease-in-out infinite alternate}
+.editing .widget:nth-child(2){animation-delay:-.18s;animation-duration:.32s}
+.editing .widget:nth-child(3){animation-delay:-.09s;animation-duration:.27s}
+.editing .widget:nth-child(4){animation-delay:-.22s;animation-duration:.31s}
+@keyframes jiggle{from{transform:rotate(-.7deg) translateY(-.4px)}
+to{transform:rotate(.7deg) translateY(.4px)}
+}
+.hint{font-size:14px;color:#667085;margin:0}
+.footer{font-size:12px;color:#7b8492;margin-top:18px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+@media(max-width:560px){.grid{grid-template-columns:1fr}
+.panel{padding:20px}
+h1{font-size:28px}
+}
+@media(prefers-reduced-motion:reduce){.editing .widget{animation:none}
+}
+
+
+</style></head><body><main><div class="eyebrow">INTERACTION DESIGN / MOTION STUDY</div><h1>Widget editing experience</h1><p>A subtle, iOS-inspired jiggle indicates when widgets are in edit mode.</p><section class="panel editing" id="panel"><header><h2>My workspace</h2><button id="toggle" aria-pressed="true">Done</button></header><div class="grid"><article class="widget"><span class="remove" aria-hidden="true">−</span><div class="name">Pending tasks</div><div class="number">24</div><div class="small">8 require attention</div></article><article class="widget"><span class="remove" aria-hidden="true">−</span><div class="name">Activity overview</div><div class="bars" aria-label="Illustrative activity chart"><span style="height:35%"></span><span style="height:65%"></span><span style="height:48%"></span><span style="height:88%"></span><span style="height:70%"></span><span style="height:100%"></span><span style="height:83%"></span></div><div class="small">Last 7 days</div></article><article class="widget"><span class="remove" aria-hidden="true">−</span><div class="name">Completed cases</div><div class="number">128</div><div class="small green">↑ 12% this week</div></article><article class="widget"><span class="remove" aria-hidden="true">−</span><div class="name">System health</div><div class="number green">98.6%</div><div class="small">All systems operational</div></article></div><p class="hint" id="hint" aria-live="polite">Edit mode · Select Done to stop the animation.</p></section><div class="footer"><span>CSS keyframes · ±0.7° rotation · Staggered timing</span><span>Motion demo · Illustrative data</span></div></main><script>
+const panel=document.getElementById('panel'),toggle=document.getElementById('toggle'),hint=document.getElementById('hint');
+toggle.addEventListener('click',()=>{const editing=panel.classList.toggle('editing');
+toggle.textContent=editing?'Done':'Edit widgets';
+toggle.setAttribute('aria-pressed',String(editing));
+hint.textContent=editing?'Edit mode · Select Done to stop the animation.':'View mode · Select Edit widgets to see the animation.'});
+
+
+</script></body></html>
