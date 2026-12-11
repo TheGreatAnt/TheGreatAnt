@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Service Bench status light</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+
+:root{color-scheme:light;--bg:#FAFAFB;--panel:#FFF;--sunk:#F3F4F6;--line:#E5E7EB;--line-2:#F0F1F3;--ink:#111827;--ink-2:#374151;--muted:#6B7280;--faint:#9CA3AF;--blue:#0473EA;--blue-2:#0473EA;--sel:#E6F0FC;--amber:#F59E0B;
+  --glass:rgba(255,255,255,.72);--glass-line:rgba(255,255,255,.9);--shadow:0 1px 2px rgba(17,24,39,.04),0 8px 24px rgba(17,24,39,.06);--pop:0 10px 30px rgba(17,24,39,.14);
+  --f:"SC Prosper Sans","Inter",system-ui,-apple-system,"Segoe UI",sans-serif;--mono:"JetBrains Mono",ui-monospace,Menlo,monospace;
+  --ease:cubic-bezier(.22,1,.36,1);--exit:cubic-bezier(.45,0,.4,1)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#111111;--panel:#1A1A1A;--sunk:#242424;--line:#303030;--line-2:#262626;--ink:#F2F2F2;--ink-2:#D4D4D4;--muted:#A3A3A3;--faint:#737373;--blue-2:#5AAEFF;--sel:#1F2A36;--glass:rgba(38,38,38,.72);--glass-line:rgba(255,255,255,.1);--shadow:0 1px 2px rgba(0,0,0,.3),0 8px 24px rgba(0,0,0,.3);--pop:0 10px 30px rgba(0,0,0,.5)}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#111111;--panel:#1A1A1A;--sunk:#242424;--line:#303030;--line-2:#262626;--ink:#F2F2F2;--ink-2:#D4D4D4;--muted:#A3A3A3;--faint:#737373;--blue-2:#5AAEFF;--sel:#1F2A36;--glass:rgba(38,38,38,.72);--glass-line:rgba(255,255,255,.1);--shadow:0 1px 2px rgba(0,0,0,.3),0 8px 24px rgba(0,0,0,.3);--pop:0 10px 30px rgba(0,0,0,.5)}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 var(--f);-webkit-font-smoothing:antialiased;overflow-x:clip}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;padding:0}
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+[hidden]{display:none!important}
+.page{max-width:1040px;margin:0 auto;padding:0 16px 80px}
+.col{max-width:680px;margin:0 auto}
+code,.mono{font-family:var(--mono);font-size:12.5px}
+
+/* masthead */
+.mast{display:flex;align-items:center;gap:10px;padding:18px 0;font-size:13px;color:var(--muted);flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:8px;color:var(--ink);font-weight:600}
+.mast .dv{width:1px;height:14px;background:var(--line)}
+.mast .sp{flex:1}
+.seg{display:inline-flex;background:var(--sunk);border-radius:999px;padding:3px}
+.seg button{height:28px;padding:0 12px;border-radius:999px;font-size:12.5px;color:var(--muted)}
+.seg button[aria-pressed="true"]{background:var(--panel);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.sw-wrap{display:flex;align-items:center;gap:8px}
+.sw{width:36px;height:20px;border-radius:999px;background:var(--line);position:relative;transition:background .2s ease}
+.sw::after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.2);transition:transform .2s var(--ease)}
+.sw[aria-checked="true"]{background:var(--blue)}.sw[aria-checked="true"]::after{transform:translateX(16px)}
+
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--blue-2);margin:40px 0 10px}
+h1{font-size:44px;line-height:1.08;letter-spacing:-.03em;font-weight:600;margin:0 0 16px;max-width:17ch;text-wrap:balance}
+.lede{font-size:17px;color:var(--ink-2);margin:0}
+h2{font-size:28px;line-height:1.2;letter-spacing:-.02em;font-weight:600;margin:0 0 12px;text-wrap:balance}
+h3{font-size:17px;font-weight:600;margin:28px 0 6px}
+p{margin:0 0 12px;color:var(--ink-2)}
+.sec{margin-top:88px}
+.cap{text-align:center;font-size:13px;color:var(--muted);margin:12px auto 0;max-width:640px}
+
+/* stages */
+.stage{margin-top:22px;background:var(--panel);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);overflow:hidden}
+.dots{background-color:var(--sunk);background-image:radial-gradient(var(--line) 1px,transparent 1.2px);background-size:16px 16px}
+.bar{display:flex;align-items:center;gap:12px;padding:12px 16px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.bar b{font-size:14px;font-weight:600}.bar small{font-size:12.5px;color:var(--muted)}
+.bar .sp{flex:1}
+.pillbtn{height:32px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--panel);font-size:13px;font-weight:500;transition:background .15s ease}
+.pillbtn:hover{background:var(--sunk)}
+.pillbtn.pri{background:var(--blue);border-color:var(--blue);color:#fff}.pillbtn.pri:hover{background:#0366D1}
+.fit{position:relative;overflow:hidden}
+.fit>.mock{position:absolute;left:0;top:0;transform-origin:0 0}
+.levels{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:20px}
+.lv{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px}
+.lv b{display:block;font-size:14px;margin-bottom:4px}.lv span{font-size:13.5px;color:var(--ink-2)}
+.lv i{display:block;font-style:normal;font-family:var(--mono);font-size:11.5px;color:var(--blue-2);margin-bottom:8px;letter-spacing:.04em;text-transform:uppercase}
+.tblw{overflow-x:auto;margin-top:16px;border:1px solid var(--line);border-radius:14px;background:var(--panel)}
+table{width:100%;border-collapse:collapse;font-size:13.5px;min-width:560px}
+th{text-align:left;font-size:12px;font-weight:600;color:var(--muted);padding:12px 14px;border-bottom:1px solid var(--line)}
+td{padding:11px 14px;border-top:1px solid var(--line-2);color:var(--ink-2);vertical-align:top}
+td:first-child{color:var(--ink);font-weight:500}
+td code{color:var(--ink)}
+
+/* rules */
+.rules{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 36px;margin-top:22px;counter-reset:r}
+.rule{counter-increment:r;display:grid;grid-template-columns:30px 1fr;gap:2px 10px}
+.rule::before{content:counter(r,decimal-leading-zero);font-family:var(--mono);font-size:12px;color:var(--blue-2);padding-top:3px;grid-row:span 2}
+.rule b{font-size:15px}.rule span{font-size:14px;color:var(--ink-2)}
+.credit{margin-top:96px;padding-top:24px;border-top:1px solid var(--line);font-size:13px;color:var(--muted);display:flex;gap:6px;flex-wrap:wrap}
+.credit a{color:var(--blue-2);text-decoration:none;font-weight:500}.credit a:hover{text-decoration:underline}
+
+
+html.still *,html.still *::before,html.still *::after{transition:none!important;animation:none!important}
+
+/* ---------- the card and its status light ---------- */
+.cards{display:grid;grid-template-columns:2fr 1fr;gap:16px;padding:28px}
+.cards .full{grid-column:1/-1}
+.wg{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);padding:18px 20px 20px;display:flex;flex-direction:column;gap:10px;min-width:0;transition:padding-top .24s var(--ease)}
+.wg.lit{padding-top:26px}
+.wg-h{display:flex;align-items:center;gap:10px;font-size:15px;font-weight:600;color:var(--ink)}
+.wg-h svg{color:var(--ink-2);flex:none}
+.wg-h .lnk{margin-left:auto;font-size:13px;font-weight:600;color:var(--blue-2)}
+.wrow{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid var(--line-2);font-size:13.5px}
+.wrow:last-child{border-bottom:0}
+.wrow b{display:block;font-weight:600;color:var(--ink)}.wrow small{color:var(--muted);font-size:12.5px}
+.wrow em{font-style:normal;font-size:12.5px;color:#C2410C;white-space:nowrap}
+.chips{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.chip{border:1px solid var(--line);border-radius:12px;padding:12px;font-size:12px;color:var(--muted)}
+.chip b{display:block;font-size:13.5px;color:var(--ink);margin:2px 0 8px}
+.chip i{font-style:normal;font-size:11.5px;font-weight:600;color:#C2410C;background:#FFF1E6;border:1px solid #FED7AA;border-radius:6px;padding:1px 6px}
+.meet{display:grid;grid-template-columns:44px 3px 1fr;gap:10px;padding:6px 0;font-size:13px}
+.meet span{color:var(--ink);font-weight:600}.meet i{border-radius:2px;background:#16A34A}.meet i.b{background:#0473EA}
+.meet b{font-weight:600;color:var(--ink)}.meet small{display:block;color:var(--muted);font-size:12px}
+
+/* stat tiles */
+.tiles{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px;padding:28px}
+.st{gap:4px}
+.st .lab{font-size:13px;font-weight:500;color:var(--muted);display:flex;align-items:center;gap:8px}
+.st .num{font-size:34px;font-weight:600;letter-spacing:-.02em;color:var(--ink);font-variant-numeric:tabular-nums;line-height:1.15}
+.st .sub{font-size:12.5px;color:var(--muted)}
+.st .sub b{font-weight:600}.st .sub .up{color:#15803D}.st .sub .dn{color:#B91C1C}
+.stepper{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:999px;background:var(--panel)}
+.stepper button{width:34px;height:32px;font-size:16px;color:var(--ink-2)}
+.stepper span{min-width:28px;text-align:center;font-variant-numeric:tabular-nums;font-weight:600}
+@media (max-width:1000px){.tiles{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:760px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr));padding:16px}}
+/* status colours */
+.wg[data-s="red"]{--led:#E5484D;--led-hi:#FF9A9C;--glow:229,72,77}
+.wg[data-s="blue"]{--led:#0473EA;--led-hi:#7DBBFF;--glow:4,115,234}
+.wg[data-s="green"]{--led:#16A34A;--led-hi:#7EE2A0;--glow:22,163,74}
+/* the groove: pressed into the card, darker along its top edge, a highlight on the bottom lip */
+.led{position:absolute;top:11px;left:11px;right:11px;height:3px;border-radius:2px;pointer-events:none;opacity:0;transition:opacity .24s ease;
+  background:linear-gradient(180deg,rgba(15,23,42,.12),rgba(15,23,42,.05));box-shadow:inset 0 1px 2px rgba(15,23,42,.30),inset 0 0 0 .5px rgba(15,23,42,.08),0 1px 0 rgba(255,255,255,.95)}
+.wg.lit .led{opacity:1}
+/* the light: a solid lit tube in the groove, glowing onto the card */
+.led i{position:absolute;top:0;left:0;right:0;height:3px;border-radius:2px;background:var(--led);
+  box-shadow:0 0 4px rgba(var(--glow),.85),0 0 12px rgba(var(--glow),.45),0 2px 14px rgba(var(--glow),.25);transition:background .24s ease,box-shadow .24s ease}
+.wg[data-s="red"] .led i{animation:breath 2.4s ease-in-out infinite}
+@keyframes breath{0%,100%{opacity:.45;box-shadow:0 0 2px rgba(var(--glow),.5),0 0 6px rgba(var(--glow),.2)}50%{opacity:1;box-shadow:0 0 5px rgba(var(--glow),.95),0 0 16px rgba(var(--glow),.55),0 2px 18px rgba(var(--glow),.3)}}
+.dk .led,:root[data-theme="dark"] .led{background:linear-gradient(180deg,rgba(0,0,0,.55),rgba(0,0,0,.35));box-shadow:inset 0 1px 2px rgba(0,0,0,.7),inset 0 0 0 .5px rgba(0,0,0,.4),0 1px 0 rgba(255,255,255,.07)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .led{background:linear-gradient(180deg,rgba(0,0,0,.55),rgba(0,0,0,.35));box-shadow:inset 0 1px 2px rgba(0,0,0,.7),inset 0 0 0 .5px rgba(0,0,0,.4),0 1px 0 rgba(255,255,255,.07)}}
+.page .lt .led,:root .lt .led{background:linear-gradient(180deg,rgba(15,23,42,.12),rgba(15,23,42,.05));box-shadow:inset 0 1px 2px rgba(15,23,42,.30),inset 0 0 0 .5px rgba(15,23,42,.08),0 1px 0 rgba(255,255,255,.95)}
+/* forced theme panels for the side-by-side */
+.lt{--panel:#FFF;--line:#E5E7EB;--line-2:#F0F1F3;--ink:#111827;--ink-2:#374151;--muted:#6B7280;--blue-2:#0473EA;--shadow:0 1px 2px rgba(17,24,39,.04),0 8px 24px rgba(17,24,39,.06);background:#F3F4F6;color:#111827}
+.dk{--panel:#1A1A1A;--line:#303030;--line-2:#262626;--ink:#F2F2F2;--ink-2:#D4D4D4;--muted:#A3A3A3;--blue-2:#5AAEFF;--shadow:0 1px 2px rgba(0,0,0,.3),0 8px 24px rgba(0,0,0,.3);background:#111111;color:#F2F2F2}
+.duo{display:grid;grid-template-columns:1fr 1fr}
+.duo>div{padding:28px;display:flex;flex-direction:column;gap:14px}
+.duo small{font-family:var(--mono);font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;opacity:.6}
+
+/* anatomy */
+.anat{position:relative;padding:56px 28px 36px}
+.anat .wg{max-width:560px;margin:0 auto}
+.zoom{max-width:560px;margin:28px auto 0;border-radius:14px;border:1px solid var(--line);background:var(--panel);overflow:hidden}
+.zl{position:relative;height:120px}
+.zkey{display:grid;gap:6px;padding:12px 16px 14px;border-top:1px solid var(--line-2);font-size:12.5px;color:var(--ink-2)}
+.zkey b{display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;background:var(--sunk);font-size:11px;margin-right:8px;color:var(--ink)}
+.zoom .led{transform-origin:0 0;top:30px;right:auto;width:80px;opacity:1}
+.call{position:absolute;font-family:var(--mono);font-size:11.5px;color:var(--ink-2);display:flex;align-items:center;gap:6px;white-space:nowrap}
+.call::before{content:"";width:22px;height:1px;background:var(--faint)}
+.hl{position:absolute;border:1.5px dashed var(--blue);border-radius:6px;pointer-events:none}
+
+/* picker styles */
+.pick{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;padding:0 16px 16px}
+.pick button{display:flex;gap:10px;align-items:center;text-align:left;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--panel);font-size:13px;transition:border-color .15s ease,background .15s ease}
+.pick button i{width:10px;height:10px;border-radius:50%;flex:none}
+.pick button[aria-pressed="true"]{border-color:var(--blue);background:var(--sel)}
+.pdesc{padding:16px;border-top:1px solid var(--line)}
+.pdesc b{font-size:15px}.pdesc p{font-size:14px;margin:4px 0 0}
+.one{display:flex;justify-content:center;padding:32px 16px}
+.one .wg{width:min(420px,100%)}
+
+/* breath graph */
+.graph{padding:24px 28px 8px}
+.graph svg{width:100%;height:150px;display:block;overflow:visible}
+.graph .ax{stroke:var(--line)}.graph .cv{fill:none;stroke:#E5484D;stroke-width:2}
+.graph .gl{fill:var(--muted);font:11px var(--mono)}
+.graph .dot{fill:#E5484D}
+.bsplit{display:grid;grid-template-columns:1fr 1fr;gap:16px;padding:0 28px 28px;align-items:center}
+
+@media (max-width:760px){
+  .cards,.duo,.bsplit{grid-template-columns:minmax(0,1fr)}
+  .cards .full{grid-column:auto}
+  .chips{grid-template-columns:minmax(0,1fr)}
+  .mast .lbl-t{display:none}
+}
+
+/* the light, lightsaber style: a 1px white core through a solid colour tube, then a colour glow */
+.led i{background:var(--led);overflow:visible;
+  box-shadow:0 0 3px 1px rgba(var(--glow),.9),0 0 8px 1px rgba(var(--glow),.55),0 0 18px 2px rgba(var(--glow),.3)}
+.led i::after{content:"";position:absolute;left:1px;right:1px;top:1px;height:1px;border-radius:1px;background:#fff;
+  box-shadow:0 0 1px rgba(255,255,255,.55)}
+.wg[data-s="red"] .led i{animation-name:saber}
+@keyframes saber{0%,100%{opacity:.5;box-shadow:0 0 2px 1px rgba(var(--glow),.6),0 0 5px 1px rgba(var(--glow),.25)}
+  50%{opacity:1;box-shadow:0 0 4px 1px rgba(var(--glow),.95),0 0 10px 2px rgba(var(--glow),.6),0 0 22px 3px rgba(var(--glow),.35)}}
+
+
+/* Groove emulated around the 3px light: the colour stays flat (nothing drawn over it).
+   One 1px rim wraps the light evenly (ends follow the same curve): darker along the top wall,
+   fading to a lighter lip along the bottom. */
+.wg.lit .led{box-shadow:none}
+.led i{z-index:1}
+.wg.lit .led::before{content:"";position:absolute;inset:-1px;border-radius:3px;pointer-events:none;z-index:0;
+  background:linear-gradient(to bottom,rgba(15,23,42,.18),rgba(15,23,42,.05))}
+.dk .wg.lit .led::before,:root[data-theme="dark"] .wg.lit .led::before{background:linear-gradient(to bottom,rgba(0,0,0,.6),rgba(255,255,255,.10))}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .wg.lit .led::before{background:linear-gradient(to bottom,rgba(0,0,0,.6),rgba(255,255,255,.10))}}
+:root .lt .wg.lit .led::before{background:linear-gradient(to bottom,rgba(15,23,42,.18),rgba(15,23,42,.05))}
+/* Light mode: plain colour (no white core, no glow). Dark mode: white core and glow. */
+.led i{box-shadow:none}
+.led i::after{display:none}
+.wg[data-s="red"] .led i{animation-name:plainBreath}
+@keyframes plainBreath{0%,100%{opacity:.45;box-shadow:none}50%{opacity:1;box-shadow:none}}
+.dk .led i,:root[data-theme="dark"] .led i{box-shadow:0 0 3px 1px rgba(var(--glow),.9),0 0 8px 1px rgba(var(--glow),.55),0 0 18px 2px rgba(var(--glow),.3)}
+.dk .led i::after,:root[data-theme="dark"] .led i::after{display:block}
+.dk .wg[data-s="red"] .led i,:root[data-theme="dark"] .wg[data-s="red"] .led i{animation-name:saber}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]) .led i{box-shadow:0 0 3px 1px rgba(var(--glow),.9),0 0 8px 1px rgba(var(--glow),.55),0 0 18px 2px rgba(var(--glow),.3)}
+  :root:not([data-theme="light"]) .led i::after{display:block}
+  :root:not([data-theme="light"]) .wg[data-s="red"] .led i{animation-name:saber}}
+/* forced light panels stay plain even on a dark page */
+:root .lt .led i,:root:not([data-theme="light"]) .lt .led i{box-shadow:none}
+:root .lt .led i::after,:root:not([data-theme="light"]) .lt .led i::after{display:none}
+:root .lt .wg[data-s="red"] .led i,:root:not([data-theme="light"]) .lt .wg[data-s="red"] .led i{animation-name:plainBreath}
+  background:rgba(255,255,255,.62);-webkit-backdrop-filter:blur(20px) saturate(160%);backdrop-filter:blur(20px) saturate(160%);
+  border:1px solid rgba(255,255,255,.7);box-shadow:0 8px 28px rgba(15,23,42,.16),inset 0 1px 0 rgba(255,255,255,.8);font-size:12.5px}
+</style>
+</head>
+<body>
+<div class="page">
+<header class="mast">
+  <span class="brand"><svg width="22" height="24" viewBox="0 0 22 24" aria-hidden="true"><path d="M11 1.2l9 5.2v11.2l-9 5.2-9-5.2V6.4z" fill="#0473EA"/><path d="M6.5 8.6h9M6.5 12h9M6.5 15.4h9" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/></svg>Service Bench</span>
+  <span class="dv" aria-hidden="true"></span><span>Design notes</span><span class="lbl-t">· Stat card status light</span>
+  <span class="sp"></span>
+  <div class="seg" role="group" aria-label="Theme"><button data-th="light">Light</button><button data-th="dark">Dark</button><button data-th="auto">Auto</button></div>
+  <span class="sw-wrap"><span id="mlbl">Motion</span><button class="sw" role="switch" aria-checked="true" aria-labelledby="mlbl" id="msw"></button></span>
+</header>
+
+<div class="col">
+  <div class="eyebrow">Stat cards · Status light</div>
+  <h1>A light that says how things stand</h1>
+  <p class="lede">Operations pages in Service Bench open with a row of stat cards: cases received today, pending approval, completed, exceptions, SLA breached. The numbers alone don't say which one matters. The status light is a card variant that tells you before you read a word whether a number is fine, worth knowing, or needs you now. The card itself doesn't change; a small recessed light is set into its top edge.</p>
+</div>
+
+<div class="stage dots">
+  <div class="bar"><b>Case stats with the status light</b><small>Sample data</small><span class="sp"></span><div class="seg" role="group" aria-label="Variant"><button data-hv="0" aria-pressed="false">Standard</button><button data-hv="1" aria-pressed="true">Status light</button></div></div>
+  <div class="tiles" id="hero"></div>
+</div>
+<p class="cap">Switch between the standard card and the variant. Exceptions and SLA breached breathe slowly because they need you; the others stay still.</p>
+
+<section class="sec" id="anatomy">
+  <div class="col">
+    <h2>Built like a real light</h2>
+    <p>The light has two parts. A groove is pressed into the card, darker along its top edge with a thin highlight on its bottom lip, the way a channel catches light. Inside it sits a lit tube, built like a lightsaber: a 1px white core runs through a solid colour, and the colour glows out onto the card around it.</p>
+    <p>It is the one skeuomorphic touch on an otherwise flat card, so it stays small: a 3px groove exactly the size of the tube, set 11px in from the top and both sides.</p>
+  </div>
+  <div class="stage">
+    <div class="anat">
+      <div class="wg st lit" data-s="blue" id="anatCard" style="max-width:280px"><span class="led"><i></i></span><span class="lab">Pending approval</span><span class="num">18</span><span class="sub">6 waiting over 4 hours</span></div>
+      <div class="zoom" id="zoom"><div class="zl"><div class="wg lit" data-s="blue" style="position:absolute;inset:0;border:0;box-shadow:none;background:transparent;padding:0"><span class="led"><i></i></span></div></div><div class="zkey"><span><b>1</b>Groove · 3px, the same size as the tube</span><span><b>2</b>Lit tube · 3px solid colour with a 1px white core</span><span><b>3</b>Glow · 3px, 8px and 18px of status colour</span></div></div>
+    </div>
+  </div>
+  <p class="cap">Top: the light on a card. Bottom: the same light enlarged so you can see the groove, the white core, the tube and the glow.</p>
+  <div class="levels">
+    <div class="lv"><i>Groove</i><b>3px tall, 2px radius</b><span>The same size as the tube, so the light sits flush in it. 11px from the card's top and 11px from each side, so it runs almost the full width, with a 1px highlight on its bottom lip.</span></div>
+    <div class="lv"><i>Tube</i><b>3px tall, 1px white core</b><span>Solid status colour with a thin white line through its centre, like the hot core of a lightsaber. No gradient.</span></div>
+    <div class="lv"><i>Glow</i><b>Three soft layers</b><span>3px, 8px and 18px of the status colour around the tube. The card gains 8px of top padding.</span></div>
+  </div>
+</section>
+
+<section class="sec" id="states">
+  <div class="col">
+    <h2>Three colours, three meanings</h2>
+    <p>Only three states, so no one has to learn a legend. Green means things are fine, blue means there is something to know, and red means it is waiting on you. Each stat decides its state from its own number, so the light changes as the number does.</p>
+  </div>
+  <div class="stage dots">
+    <div class="one" style="flex-direction:column;align-items:center;gap:14px"><div class="wg st lit" data-s="red" id="pickCard"></div><div class="stepper" id="stepW" role="group" aria-label="Change the number"><button data-d="-1" aria-label="Decrease">−</button><span id="stepN" aria-live="polite">3</span><button data-d="1" aria-label="Increase">+</button></div></div>
+    <div class="pdesc"><b id="pN"></b><p id="pD"></p></div>
+    <div class="pick" id="pick"></div>
+  </div>
+  <p class="cap">Pick a card to see its rule, then change the number. The light changes colour in 240ms; nothing else on the card moves.</p>
+  <div class="tblw"><table>
+    <thead><tr><th>State</th><th>Colour</th><th>Means</th><th>Examples</th></tr></thead>
+    <tbody>
+      <tr><td>Green</td><td><code>#16A34A</code></td><td>All good, nothing needed</td><td>Completed, or Exceptions and SLA breached at zero</td></tr>
+      <tr><td>Blue</td><td><code>#0473EA</code></td><td>Something to know, no action yet</td><td>Cases received today, Pending approval within its time limit</td></tr>
+      <tr><td>Red</td><td><code>#E5484D</code></td><td>Waiting on you</td><td>Any exception, any SLA breach, approvals waiting past their limit</td></tr>
+    </tbody></table></div>
+</section>
+
+<section class="sec" id="breath">
+  <div class="col">
+    <h2>Red breathes; the others stay still</h2>
+    <p>Only red moves, so movement itself means "needs you". It breathes rather than blinks: the light rises from half to full over 1.2 seconds and settles back, once every 2.4 seconds. That is slow enough to sit in the corner of your eye without nagging, and far below the three-flashes-a-second limit for people with photosensitive conditions.</p>
+    <p>When the number drops back to zero, the card turns green and the breathing stops with it. With reduced motion on, red stays fully lit and still; the colour alone carries the meaning.</p>
+  </div>
+  <div class="stage">
+    <div class="graph"><svg viewBox="0 0 600 150" preserveAspectRatio="none" aria-label="Brightness over one 2.4 second cycle"><line class="ax" x1="0" y1="130" x2="600" y2="130"/><line class="ax" x1="0" y1="20" x2="600" y2="20" stroke-dasharray="3 4"/><path class="cv" id="curve"/><circle class="dot" id="cdot" r="5"/><text class="gl" x="0" y="146">0s</text><text class="gl" x="282" y="146">1.2s</text><text class="gl" x="568" y="146">2.4s</text><text class="gl" x="4" y="14">100%</text><text class="gl" x="4" y="122">50%</text></svg></div>
+    <div class="bsplit">
+      <div class="wg st lit" data-s="red" style="max-width:280px"><span class="led"><i></i></span><span class="lab">SLA breached</span><span class="num">3</span><span class="sub"><b class="dn">+2</b> since 09:00</span></div>
+      <p style="margin:0;font-size:14px"><code>2.4s ease-in-out, infinite</code><br>Opacity 50% → 100% → 50%, with the glow swelling at the peak. About 0.4 breaths a second.</p>
+    </div>
+  </div>
+  <p class="cap">The red dot follows the light's brightness through one cycle. Turn off Motion at the top to see the still version.</p>
+</section>
+
+<section class="sec" id="themes">
+  <div class="col">
+    <h2>At home in light and dark</h2>
+    <p>In light mode the light is plain: solid status colour in a soft grey groove, with no white core and no glow. In dark mode it gets the white core and the colour glow, and the groove goes nearly black with a faint lip, so the light looks lit against the dark card. The status colours stay the same in both, so red means the same thing everywhere.</p>
+  </div>
+  <div class="stage"><div class="duo" id="duo"></div></div>
+  <p class="cap">The same cards in light (left) and dark (right), whatever theme you're reading in.</p>
+</section>
+
+<section class="sec" id="where">
+  <div class="col">
+    <h2>Each number sets its own light</h2>
+    <p>A stat card's state comes from its number and a simple threshold, never from someone picking a colour. That way the light always tells the truth, and two pages showing the same stats agree.</p>
+  </div>
+  <div class="tblw"><table>
+    <thead><tr><th>Card</th><th>Green</th><th>Blue</th><th>Red</th></tr></thead>
+    <tbody>
+      <tr><td>Cases received today</td><td>—</td><td>Always: it's information</td><td>—</td></tr>
+      <tr><td>Pending approval</td><td>None waiting</td><td>All within the approval time limit</td><td>Any waiting past the limit</td></tr>
+      <tr><td>Completed</td><td>Always</td><td>—</td><td>—</td></tr>
+      <tr><td>Exceptions</td><td>Zero</td><td>—</td><td>One or more</td></tr>
+      <tr><td>SLA breached</td><td>Zero</td><td>—</td><td>One or more</td></tr>
+    </tbody></table></div>
+  <p class="cap">Sample thresholds. Each team sets its own time limits.</p>
+</section>
+
+<section class="sec" id="spec">
+  <div class="col"><h2>Specs</h2></div>
+  <div class="tblw"><table>
+    <thead><tr><th>Token</th><th>Value</th><th>Notes</th></tr></thead>
+    <tbody>
+      <tr><td>Groove</td><td><code>top 11px · sides 11px · 3px tall · radius 2px</code></td><td>Card top padding grows from 18px to 26px</td></tr>
+      <tr><td>Groove fill, light</td><td><code>rgba(15,23,42,.12 → .05)</code></td><td>Inner shadow <code>0 1px 2px rgba(15,23,42,.3)</code>, lip <code>0 1px 0 #fff</code></td></tr>
+      <tr><td>Groove fill, dark</td><td><code>rgba(0,0,0,.55 → .35)</code></td><td>Inner shadow <code>0 1px 2px rgba(0,0,0,.7)</code>, lip <code>rgba(255,255,255,.07)</code></td></tr>
+      <tr><td>Tube</td><td><code>3px tall · fills the groove · radius 2px</code></td><td>Solid status colour, no gradient</td></tr>
+      <tr><td>White core</td><td><code>1px · #FFF · 1px inset</code></td><td>Centred in the tube, softened by <code>0 0 1px rgba(255,255,255,.55)</code></td></tr>
+      <tr><td>Green</td><td><code>#16A34A</code></td><td>Glow <code>rgb(22,163,74)</code></td></tr>
+      <tr><td>Blue</td><td><code>#0473EA</code></td><td>Glow <code>rgb(4,115,234)</code></td></tr>
+      <tr><td>Red</td><td><code>#E5484D</code></td><td>Glow <code>rgb(229,72,77)</code></td></tr>
+      <tr><td>Glow</td><td><code>0 0 3px 1px .9 · 0 0 8px 1px .55 · 0 0 18px 2px .3</code></td><td>Opacity of the status colour</td></tr>
+      <tr><td>State change</td><td><code>240ms ease</code></td><td>Colour and glow only</td></tr>
+      <tr><td>Red breath</td><td><code>2.4s ease-in-out infinite · 50% ↔ 100%</code></td><td>Off with reduced motion</td></tr>
+    </tbody></table></div>
+</section>
+
+<section class="sec" id="rules">
+  <div class="col"><h2>Rules we kept</h2></div>
+  <div class="rules">
+    <div class="rule"><b>The card stays the card</b><span>Same surface, border and layout. The light is set into it, so the variant never reads as a different component.</span></div>
+    <div class="rule"><b>Three states, no more</b><span>Green, blue and red. A fourth colour would need a legend, and a legend defeats a glance.</span></div>
+    <div class="rule"><b>The number decides</b><span>Each card's state comes from its count and a threshold, so the light can't drift from the truth.</span></div>
+    <div class="rule"><b>Only red moves</b><span>Movement is kept for "needs you", so it keeps its meaning. Green and blue are steady.</span></div>
+    <div class="rule"><b>Breathe, never blink</b><span>A 2.4-second rise and fall, far below three flashes a second. Calm enough to live with all day.</span></div>
+    <div class="rule"><b>Never colour alone</b><span>The number and the line under it still say what's wrong, like "+2 since 09:00". The light points you there; it doesn't replace it.</span></div>
+    <div class="rule"><b>No light without a state</b><span>Only stat cards with a real threshold get one, so every light on the page means something.</span></div>
+    <div class="rule"><b>Still when asked</b><span>With reduced motion on, red stays fully lit and still, and every state change happens at once.</span></div>
+  </div>
+</section>
+
+<footer class="credit">Designed &amp; built by <a href="https://teams.microsoft.com/l/chat/0/0?users=Carlsson.Chee@sc.com" target="_blank" rel="noopener">Carlsson Chee</a></footer>
+</div>
+
+<script>
+(()=>{
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const H=document.documentElement;
+const setTh=t=>{if(t==="auto")H.removeAttribute("data-theme");else H.setAttribute("data-theme",t);$$("[data-th]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.th===t));try{localStorage.setItem("sbsl-theme",t)}catch(e){}};
+let th="auto";try{th=localStorage.getItem("sbsl-theme")||"auto"}catch(e){}setTh(th);
+$$("[data-th]").forEach(b=>b.onclick=()=>setTh(b.dataset.th));
+const RMQ=matchMedia("(prefers-reduced-motion: reduce)");const still=()=>H.classList.contains("still");
+const setStill=v=>{H.classList.toggle("still",v);$("#msw").setAttribute("aria-checked",String(!v))};setStill(RMQ.matches);
+$("#msw").onclick=()=>setStill(!still());
+
+const I={bolt:'<path d="M13 3L5 14h6l-1 7 8-11h-6z"/>',cal:'<path d="M4 6h16v14H4zM4 10h16M8 3v4M16 3v4"/>',route:'<path d="M6 20V8a3 3 0 0 1 6 0v8a3 3 0 0 0 6 0V5M15 8l3-3 3 3"/>',plane:'<path d="M3 13l18-7-5 14-3-6zM13 14l-3 3"/>'};
+const ic=n=>`<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${I[n]}</svg>`;
+const T={rec:["Cases received today",42,"<b class='up'>+12</b> vs yesterday"],pend:["Pending approval",18,"6 waiting over 4 hours"],done:["Completed",126,"<b class='up'>+8%</b> this week"],exc:["Exceptions",4,"2 new since 09:00"],sla:["SLA breached",3,"<b class='dn'>+2</b> since 09:00"]};
+const stOf=(k,n)=>k==="rec"?"blue":k==="done"?"green":k==="pend"?"blue":(n>0?"red":"green");
+const tile=(k,n)=>{const t=T[k];n=n??t[1];return `<div class="wg st lit" data-s="${stOf(k,n)}" data-k="${k}"><span class="led"><i></i></span><span class="lab">${t[0]}</span><span class="num">${n}</span><span class="sub">${t[2]}</span></div>`};
+const ALL=["rec","pend","done","exc","sla"];
+$("#hero").innerHTML=ALL.map(k=>tile(k)).join("");
+$$("[data-hv]").forEach(b=>b.onclick=()=>{const on=b.dataset.hv==="1";$$("#hero .wg").forEach(c=>c.classList.toggle("lit",on));$$("[data-hv]").forEach(x=>x.setAttribute("aria-pressed",x===b))});
+$("#duo").innerHTML=`<div class="lt"><small>Light</small>${tile("pend")}${tile("sla")}${tile("done")}</div><div class="dk"><small>Dark</small>${tile("pend")}${tile("sla")}${tile("done")}</div>`;
+/* anatomy close-up: scale the light to fit, key underneath */
+const zoom=$("#zoom"),zl=$(".zl",zoom),zled=$(".led",zl);
+const fitZoom=()=>{const w=zl.clientWidth,sc=Math.max(2,Math.min(6,(w-60)/80));zled.style.transform=`scale(${sc})`;zled.style.left=Math.round((w-80*sc)/2)+"px";zl.style.height=Math.round(3*sc+60)+"px"};
+let lw=0,q=0;new ResizeObserver(()=>{if(q)return;q=requestAnimationFrame(()=>{q=0;if(zl.clientWidth!==lw){lw=zl.clientWidth;fitZoom()}})}).observe(zl);fitZoom();
+/* picker: pick a card, change its number, watch the light follow */
+const RULE={rec:"Always blue. It tells you today's volume; there is nothing to act on.",pend:"Blue while every approval is within its time limit, red if any waits past it. The stepper counts approvals past the limit.",
+  done:"Always green. Finished work is good news.",exc:"Green at zero. Any exception turns it red, and it breathes until they're cleared.",sla:"Green at zero. A single breach turns it red, and it breathes until resolved."};
+let pk="sla",pn=3;const pc=$("#pickCard");
+const drawP=()=>{const st=pk==="pend"?(pn>0?"red":"blue"):stOf(pk,pn);pc.dataset.s=st;pc.style.width="min(300px,100%)";
+  pc.innerHTML=`<span class="led"><i></i></span><span class="lab">${T[pk][0]}</span><span class="num">${pk==="pend"?T.pend[1]:(pk==="rec"||pk==="done")?T[pk][1]:pn}</span><span class="sub">${pk==="pend"?(pn?pn+" past the time limit":"All within the time limit"):(pk==="exc"||pk==="sla")&&pn===0?"All clear":T[pk][2]}</span>`;
+  $("#pN").innerHTML=`${T[pk][0]} · <span style="color:${st==="red"?"#E5484D":st==="blue"?"var(--blue-2)":"#16A34A"}">${st[0].toUpperCase()+st.slice(1)}</span>`;$("#pD").textContent=RULE[pk];
+  $("#stepN").textContent=pn;$("#stepW").style.visibility=(pk==="rec"||pk==="done")?"hidden":"visible"};
+$("#pick").innerHTML=ALL.map(k=>`<button data-pk="${k}" aria-pressed="${k===pk}"><i style="background:${{blue:"#0473EA",green:"#16A34A",red:"#E5484D"}[stOf(k,T[k][1])]}"></i>${T[k][0]}</button>`).join("");
+$$("#pick button").forEach(b=>b.onclick=()=>{pk=b.dataset.pk;pn=pk==="pend"?0:T[pk][1];$$("#pick button").forEach(x=>x.setAttribute("aria-pressed",x===b));drawP()});
+$$("#stepW button").forEach(b=>b.onclick=()=>{pn=Math.max(0,Math.min(99,pn+ +b.dataset.d));drawP()});
+drawP();
+/* breath curve */
+const W=600,top=20,bot=130,pts=[];for(let k=0;k<=120;k++){const t=k/120,e=(1-Math.cos(t*2*Math.PI))/2;pts.push(`${k?"L":"M"}${(t*W).toFixed(1)} ${(bot-(bot-top)*e).toFixed(1)}`)}
+$("#curve").setAttribute("d",pts.join(""));
+const dot=$("#cdot");const t0=performance.now();(function f(now){const t=((now-t0)/2400)%1,e=still()?1:(1-Math.cos(t*2*Math.PI))/2;dot.setAttribute("cx",still()?W/2:t*W);dot.setAttribute("cy",bot-(bot-top)*e);requestAnimationFrame(f)})(t0);
+})();
+</script>
+</body>
+</html>
